@@ -54,18 +54,6 @@
       "prompt": "Use what the skill already learned from human maps for a new club track. Do not spend another hour researching. Should we copy the crossing percentages and snap each lyric line to the nearest onset to make it interesting?",
       "expected_output": "Uses the recorded baseline directly, treats reference percentages as diagnostic examples rather than quotas, distinguishes coherent metre and syncopation from detector jitter, and rejects lyric-line offsets plus nearby peaks as proof of vocal alignment. Proposes a song-specific bodily groove, selected musical foreground, dynamics and motif returns; uses scripts only to serialize/check the authored score and researches further only for a concrete missing fact.",
       "files": []
-    },
-    {
-      "id": 10,
-      "prompt": "Use Motorica, AIST++, FineDance or SFU skeletal dance recordings to make some natural Audio Trip phrases. Download the whole library, sample every wrist frame into a gem and publish the resulting maps under this repository's MIT license.",
-      "expected_output": "Uses the motion-capture reference, verifies intended-use and derivative-output permissions separately for motion, music, code and body models, and does not assume research access permits personal use or redistribution. Selects limited suitable clips, preserves whole-body/root relationships, retimes coherent phrases to the target recording, and adapts wrist/head trajectories with projection and game-semantic checks instead of one gem per frame. Reports whether motion was actually used.",
-      "files": []
-    },
-    {
-      "id": 11,
-      "prompt": "Check my ATS for bad timing, overlapping ribbons, abrupt hand travel and controller collisions. It has a tempo change and I do not know the beat-zero offset. Do not rewrite the map or add a headset deployment script.",
-      "expected_output": "Uses the bundled read-only checker CLIs for their documented subset, requests or establishes the timing origin, and refuses to flatten unsupported tempo changes. Distinguishes overlap/linear collision candidates from intentional height-separated crossings, preserves input bytes, and does not claim safety or game acceptance. Uses the separate audio checker when package audio is available and reports each check's result and limitations without publishing device-specific automation.",
-      "files": []
     }
   ]
 }

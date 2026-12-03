@@ -2,6 +2,7 @@
 # /// script
 # requires-python = ">=3.13"
 # dependencies = [
+#     "pydantic>=2.14.4",
 #     "typer",
 # ]
 # ///
@@ -10,23 +11,56 @@
 from __future__ import annotations
 
 import json
-import math
 import shutil
 import subprocess
-from dataclasses import dataclass
 from pathlib import Path
 from typing import Annotated
 
 import typer
+from pydantic import (
+    AfterValidator,
+    BaseModel,
+    BeforeValidator,
+    ConfigDict,
+    Field,
+    StrictStr,
+)
+
+SONG_FILENAME = "songFilename"
+SONG_END_TIME = "songEndTimeInSeconds"
+PROBE_FORMAT = "format"
+PROBE_CONTAINER = "format_name"
+PROBE_CODEC_TYPE = "codec_type"
+PROBE_CODEC_NAME = "codec_name"
+
+type Finite = Annotated[float, Field(strict=True, allow_inf_nan=False)]
+type Positive = Annotated[Finite, Field(gt=0)]
+type Nonnegative = Annotated[Finite, Field(ge=0)]
 
 
-@dataclass(frozen=True)
-class AudioReference:
-    filename: str
-    end: float
+def nonblank(value: str) -> str:
+    if not value.strip():
+        raise ValueError("expected nonblank text")
+    return value
+
+
+type Nonblank = Annotated[StrictStr, AfterValidator(nonblank)]
+
+
+class Model(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="allow")
+
+
+class AudioReference(Model):
+    filename: Nonblank = Field(alias=SONG_FILENAME)
+    end: Positive = Field(alias=SONG_END_TIME)
+
+
+class AudioDocument(Model):
+    metadata: AudioReference
 
     @classmethod
-    def read(cls, path: Path) -> AudioReference:
+    def read(cls, path: Path) -> AudioDocument:
         def reject(token: str) -> object:
             raise ValueError(f"nonfinite JSON token: {token}")
 
@@ -43,17 +77,31 @@ class AudioReference:
             parse_constant=reject,
             object_pairs_hook=pairs,
         )
-        if not isinstance(raw, dict) or not isinstance(raw.get("metadata"), dict):
-            raise TypeError("expected an ATS metadata object")
-        filename = raw["metadata"].get("songFilename")
-        end = raw["metadata"].get("songEndTimeInSeconds")
-        if not isinstance(filename, str) or not filename.strip():
-            raise ValueError("metadata.songFilename: expected nonempty text")
-        if type(end) not in (int, float) or not math.isfinite(end) or end <= 0:
-            raise ValueError(
-                "metadata.songEndTimeInSeconds: expected a finite positive number"
-            )
-        return cls(filename, float(end))
+        return cls.model_validate(raw)
+
+
+def probe_seconds(value: object) -> object:
+    # FFprobe serializes duration as text; convert only that documented form.
+    return float(value) if isinstance(value, str) else value
+
+
+class ProbeFormat(Model):
+    duration: Annotated[Positive, BeforeValidator(probe_seconds)]
+    container: Nonblank = Field(alias=PROBE_CONTAINER)
+
+
+class ProbeStream(Model):
+    kind: Nonblank = Field(alias=PROBE_CODEC_TYPE)
+    codec: StrictStr | None = Field(default=None, alias=PROBE_CODEC_NAME)
+
+
+class Probe(Model):
+    format_info: ProbeFormat = Field(alias=PROBE_FORMAT)
+    streams: tuple[ProbeStream, ...]
+
+
+class ProbeOptions(Model):
+    tolerance: Nonnegative
 
 
 def main(
@@ -88,9 +136,8 @@ def main(
     Exit: 0 no findings, 1 findings, 2 invalid input or unavailable/failed FFprobe.
     """
     try:
-        if not math.isfinite(tolerance) or tolerance < 0:
-            raise ValueError("--tolerance must be finite and nonnegative")
-        reference = AudioReference.read(file)
+        options = ProbeOptions(tolerance=tolerance)
+        reference = AudioDocument.read(file).metadata
         root = (audio_root or file.parent).resolve()
         audio = (root / reference.filename).resolve()
         issues = []
@@ -125,28 +172,13 @@ def main(
             )
             if result.returncode:
                 raise ValueError(f"ffprobe failed: {result.stderr.strip()[:500]}")
-            probe = json.loads(result.stdout)
-            if (
-                not isinstance(probe, dict)
-                or not isinstance(probe.get("format"), dict)
-                or not isinstance(probe.get("streams"), list)
-            ):
-                raise ValueError(
-                    "ffprobe did not return expected format/stream information"
-                )
-            measured = float(probe["format"].get("duration", "nan"))
-            if not math.isfinite(measured) or measured <= 0:
-                raise ValueError("ffprobe did not report a finite positive duration")
-            container = probe["format"].get("format_name")
-            streams = probe["streams"]
-            if not all(isinstance(s, dict) for s in streams):
-                raise ValueError("ffprobe returned an unexpected stream record")
-            codecs = [
-                s.get("codec_name") for s in streams if s.get("codec_type") == "audio"
-            ]
+            probe = Probe.model_validate_json(result.stdout)
+            measured = probe.format_info.duration
+            container = probe.format_info.container
+            codecs = [s.codec for s in probe.streams if s.kind == "audio"]
             if not codecs:
                 issues.append("no audio stream found")
-            elif len(codecs) != 1 or len(streams) != 1:
+            elif len(codecs) != 1 or len(probe.streams) != 1:
                 issues.append(
                     "expected one audio stream without additional streams; inspect packaging"
                 )
@@ -157,7 +189,7 @@ def main(
                     )
             elif container == "wav":
                 if audio.suffix.lower() != ".wav" or not all(
-                    isinstance(c, str) and c.startswith("pcm_") for c in codecs
+                    c is not None and c.startswith("pcm_") for c in codecs
                 ):
                     issues.append(
                         "this check supports .wav PCM packaging; other WAV codecs require separate game verification"
@@ -166,7 +198,7 @@ def main(
                 issues.append(
                     "unsupported container for this check; expected Ogg Vorbis or PCM WAV"
                 )
-            if reference.end > measured + tolerance:
+            if reference.end > measured + options.tolerance:
                 issues.append(
                     f"ATS playable end {reference.end:.6f}s exceeds measured duration {measured:.6f}s"
                 )

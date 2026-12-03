@@ -2,6 +2,7 @@
 # /// script
 # requires-python = ">=3.13"
 # dependencies = [
+#     "pydantic>=2.14.4",
 #     "typer",
 # ]
 # ///
@@ -11,54 +12,62 @@ from __future__ import annotations
 
 import json
 import math
-from dataclasses import dataclass
 from enum import StrEnum
 from fractions import Fraction
 from itertools import pairwise
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Literal, Self
 
 import typer
+from pydantic import (
+    AfterValidator,
+    BaseModel,
+    BeforeValidator,
+    ConfigDict,
+    Field,
+    StrictBool,
+    StrictInt,
+    StringConstraints,
+    TypeAdapter,
+    ValidationError,
+    field_validator,
+    model_validator,
+)
+
+type Finite = Annotated[float, Field(strict=True, allow_inf_nan=False)]
+type Positive = Annotated[Finite, Field(gt=0)]
+type Nonnegative = Annotated[Finite, Field(ge=0)]
+type PositiveInt = Annotated[StrictInt, Field(gt=0)]
+type Index = Annotated[StrictInt, Field(ge=0)]
+
+
+def nonblank(value: str) -> str:
+    if not value.strip():
+        raise ValueError("expected nonblank text")
+    return value
+
+
+type Nonblank = Annotated[str, StringConstraints(strict=True), AfterValidator(nonblank)]
+EVENT_TYPE = "type"
+EVENT_CODE = TypeAdapter(Annotated[StrictInt, Field(ge=0, le=8)])
+SPAWN_AHEAD_TIME = "spawnAheadTime"
+GEM_SPEED = "gemSpeed"
+SONG_FILENAME = "songFilename"
+SONG_END_TIME = "songEndTimeInSeconds"
+TEMPO_SECTIONS = "tempoSections"
+TEMPO_START = "startTimeInSeconds"
+TEMPO_BPM = "beatsPerMinute"
+HAS_GUIDE = "hasGuide"
+BEAT_DIVISION = "beatDivision"
+SUB_POSITIONS = "subPositions"
 
 
 class InputError(ValueError):
     """The input cannot be interpreted under the checker's documented contract."""
 
 
-def obj(value: object, path: str) -> dict[str, object]:
-    if not isinstance(value, dict):
-        raise InputError(f"{path}: expected an object")
-    return value
-
-
-def array(value: object, path: str) -> list[object]:
-    if not isinstance(value, list):
-        raise InputError(f"{path}: expected an array")
-    return value
-
-
-def integer(value: object, path: str) -> int:
-    if type(value) is not int:
-        raise InputError(f"{path}: expected an integer, not a boolean or string")
-    return value
-
-
-def number(value: object, path: str) -> float:
-    if type(value) not in (int, float):
-        raise InputError(f"{path}: expected a finite number")
-    try:
-        result = float(value)
-    except OverflowError as error:
-        raise InputError(f"{path}: number is too large") from error
-    if not math.isfinite(result):
-        raise InputError(f"{path}: expected a finite number")
-    return result
-
-
-def text(value: object, path: str) -> str:
-    if not isinstance(value, str) or not value.strip():
-        raise InputError(f"{path}: expected nonempty text")
-    return value
+class Model(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="allow")
 
 
 def pairs(items: list[tuple[str, object]]) -> dict[str, object]:
@@ -71,6 +80,7 @@ def pairs(items: list[tuple[str, object]]) -> dict[str, object]:
 
 
 def finite_tree(value: object) -> None:
+    # JSON decoding also covers unknown fields, before model parsing.
     if isinstance(value, float) and not math.isfinite(value):
         raise InputError("nonfinite JSON number")
     if isinstance(value, dict):
@@ -81,60 +91,161 @@ def finite_tree(value: object) -> None:
             finite_tree(child)
 
 
-def parse_beat(value: object, path: str) -> Fraction:
-    value = obj(value, path)
-    whole = integer(value.get("beat"), f"{path}.beat")
-    numerator = integer(value.get("numerator"), f"{path}.numerator")
-    denominator = integer(value.get("denominator"), f"{path}.denominator")
-    if (
-        denominator <= 0
-        or not 0 <= numerator < denominator
-        or math.gcd(numerator, denominator) != 1
-    ):
-        raise InputError(
-            f"{path}: require a reduced proper fraction with positive denominator"
-        )
-    return Fraction(whole) + Fraction(numerator, denominator)
+class BeatInput(Model):
+    beat: StrictInt
+    numerator: Index
+    denominator: PositiveInt
+
+    @model_validator(mode="after")
+    def proper_fraction(self) -> Self:
+        if (
+            self.numerator >= self.denominator
+            or math.gcd(self.numerator, self.denominator) != 1
+        ):
+            raise ValueError(
+                "require a reduced proper fraction with positive denominator"
+            )
+        return self
+
+    @property
+    def value(self) -> Fraction:
+        return Fraction(self.beat) + Fraction(self.numerator, self.denominator)
 
 
-@dataclass(frozen=True)
-class Position:
-    x: float
-    y: float
-    z: float
-
-    @classmethod
-    def parse(cls, value: object, path: str) -> Position:
-        value = obj(value, path)
-        return cls(
-            *(number(value.get(axis), f"{path}.{axis}") for axis in ("x", "y", "z"))
-        )
+class Position(Model):
+    x: Finite
+    y: Finite
+    z: Finite
 
     def plus(self, other: Position) -> Position:
-        return Position(
-            *(
-                number(a + b, "absolute ribbon position")
-                for a, b in zip(self.values(), other.values())
-            )
-        )
+        return Position(x=self.x + other.x, y=self.y + other.y, z=self.z + other.z)
 
     def values(self) -> tuple[float, float, float]:
         return self.x, self.y, self.z
 
 
-@dataclass(frozen=True)
-class Knot:
+class EventInput(Model):
+    type: StrictInt
+    time: BeatInput
+    position: Position
+    has_guide: StrictBool = Field(alias=HAS_GUIDE)
+    beat_division: PositiveInt = Field(alias=BEAT_DIVISION)
+    sub_positions: tuple[Position, ...] = Field(alias=SUB_POSITIONS)
+
+
+class BarrierInput(EventInput):
+    type: Literal[0]
+
+
+class GemInput(EventInput):
+    type: Literal[1, 2]
+
+
+class RibbonInput(EventInput):
+    type: Literal[3, 4]
+    sub_positions: Annotated[
+        tuple[Position, ...], Field(alias=SUB_POSITIONS, min_length=2)
+    ]
+
+    @model_validator(mode="after")
+    def zero_origin(self) -> Self:
+        if self.sub_positions[0].values() != (0, 0, 0):
+            raise ValueError("ribbon offsets must start at zero")
+        return self
+
+
+class OrientedInput(EventInput):
+    type: Literal[5, 6, 7, 8]
+    sub_positions: Annotated[
+        tuple[Position, ...], Field(alias=SUB_POSITIONS, min_length=1)
+    ]
+
+
+def strict_event(value: object) -> object:
+    if isinstance(value, dict):
+        return {**value, EVENT_TYPE: EVENT_CODE.validate_python(value.get(EVENT_TYPE))}
+    return value
+
+
+type GameplayInput = Annotated[
+    BarrierInput | GemInput | RibbonInput | OrientedInput,
+    Field(discriminator=EVENT_TYPE),
+    BeforeValidator(strict_event),
+]
+
+
+class TempoInput(Model):
+    start: Nonnegative = Field(alias=TEMPO_START)
+    bpm: Positive = Field(alias=TEMPO_BPM)
+
+
+class MetadataInput(Model):
+    filename: Nonblank = Field(alias=SONG_FILENAME)
+    end: Positive = Field(alias=SONG_END_TIME)
+    tempos: Annotated[tuple[TempoInput, ...], Field(alias=TEMPO_SECTIONS, min_length=1)]
+
+    @model_validator(mode="after")
+    def ordered_tempos(self) -> Self:
+        if any(a.start >= b.start for a, b in pairwise(self.tempos)):
+            raise ValueError("tempo section starts must increase strictly")
+        return self
+
+
+class HeaderInput(Model):
+    name: Nonblank
+    spawn_ahead_time: BeatInput | None = Field(default=None, alias=SPAWN_AHEAD_TIME)
+    gem_speed: Positive | None = Field(default=None, alias=GEM_SPEED)
+
+    @field_validator("spawn_ahead_time", "gem_speed", mode="before")
+    @classmethod
+    def supplied_value(cls, value: object) -> object:
+        if value is None:
+            raise ValueError("omit an absent header field rather than supplying null")
+        return value
+
+    @field_validator("spawn_ahead_time")
+    @classmethod
+    def positive_spawn(cls, value: BeatInput | None) -> BeatInput | None:
+        if value is not None and value.value <= 0:
+            raise ValueError(f"{SPAWN_AHEAD_TIME} must be positive")
+        return value
+
+
+class ChartDataInput(Model):
+    events: tuple[GameplayInput, ...]
+
+
+class ChartInput(Model):
+    header: HeaderInput
+    data: ChartDataInput
+
+
+class ChoreographiesInput(Model):
+    list: Annotated[tuple[ChartInput, ...], Field(min_length=1)]
+
+
+class SongInput(Model):
+    metadata: MetadataInput
+    choreographies: ChoreographiesInput
+
+
+class Knot(Model):
     beat: Fraction
     position: Position
-    event: int
+    event: Index
 
 
-@dataclass(frozen=True)
-class Event:
-    index: int
-    kind: int
+class Event(Model):
+    index: Index
+    kind: Annotated[StrictInt, Field(ge=0, le=8)]
     beat: Fraction
-    points: tuple[Knot, ...]  # Empty for barriers; orientation vectors are not paths.
+    points: tuple[Knot, ...]
+
+    @model_validator(mode="after")
+    def path_matches_kind(self) -> Self:
+        if (self.kind == 0) != (not self.points):
+            raise ValueError("only barriers have no hand path")
+        return self
 
     @property
     def hand(self) -> str | None:
@@ -145,48 +256,29 @@ class Event:
         return self.points[-1].beat if self.points else self.beat
 
     @classmethod
-    def parse(cls, value: object, index: int, path: str) -> Event:
-        value = obj(value, path)
-        kind = integer(value.get("type"), f"{path}.type")
-        if kind not in range(9):
-            raise InputError(
-                f"{path}.type: unsupported type {kind}; known range is 0–8"
-            )
-        beat = parse_beat(value.get("time"), f"{path}.time")
-        position = Position.parse(value.get("position"), f"{path}.position")
-        if type(value.get("hasGuide")) is not bool:
-            raise InputError(f"{path}.hasGuide: expected a boolean")
-        division = integer(value.get("beatDivision"), f"{path}.beatDivision")
-        if division <= 0:
-            raise InputError(f"{path}.beatDivision: require a positive integer")
-        offsets = tuple(
-            Position.parse(p, f"{path}.subPositions[{i}]")
-            for i, p in enumerate(
-                array(value.get("subPositions"), f"{path}.subPositions")
-            )
-        )
-        if kind in (3, 4):
-            if len(offsets) < 2 or offsets[0] != Position(0, 0, 0):
-                raise InputError(
-                    f"{path}: ribbon needs at least two offsets, starting at zero"
-                )
+    def from_input(cls, value: GameplayInput, index: int) -> Event:
+        beat = value.time.value
+        if isinstance(value, RibbonInput):
             points = tuple(
-                Knot(beat + Fraction(i, division), position.plus(p), index)
-                for i, p in enumerate(offsets)
+                Knot(
+                    beat=beat + Fraction(i, value.beat_division),
+                    position=value.position.plus(p),
+                    event=index,
+                )
+                for i, p in enumerate(value.sub_positions)
             )
         else:
-            points = () if kind == 0 else (Knot(beat, position, index),)
-        if kind in (5, 6, 7, 8) and not offsets:
-            raise InputError(
-                f"{path}: drum/directional orientation subPositions are missing"
+            points = (
+                ()
+                if isinstance(value, BarrierInput)
+                else (Knot(beat=beat, position=value.position, event=index),)
             )
-        return cls(index, kind, beat, points)
+        return cls(index=index, kind=value.type, beat=beat, points=points)
 
 
-@dataclass(frozen=True)
-class Chart:
-    index: int
-    name: str
+class Chart(Model):
+    index: Index
+    name: Nonblank
     events: tuple[Event, ...]
 
     def lane(self, hand: str) -> list[Event]:
@@ -195,70 +287,59 @@ class Chart:
         )
 
 
-@dataclass(frozen=True)
-class Song:
-    filename: str
-    end: float
-    tempos: tuple[tuple[float, float], ...]
-    charts: tuple[Chart, ...]
+class Song(Model):
+    filename: Nonblank
+    end: Positive
+    tempos: Annotated[tuple[tuple[Nonnegative, Positive], ...], Field(min_length=1)]
+    charts: Annotated[tuple[Chart, ...], Field(min_length=1)]
 
     @classmethod
     def read(cls, path: Path) -> Song:
         def reject_constant(token: str) -> object:
             raise InputError(f"nonfinite JSON token: {token}")
 
-        root = json.loads(
+        raw = json.loads(
             path.read_text(encoding="utf-8-sig"),
             object_pairs_hook=pairs,
             parse_constant=reject_constant,
         )
-        finite_tree(root)
-        root = obj(root, "song")
-        metadata = obj(root.get("metadata"), "metadata")
-        filename = text(metadata.get("songFilename"), "metadata.songFilename")
-        end = number(
-            metadata.get("songEndTimeInSeconds"), "metadata.songEndTimeInSeconds"
-        )
-        if end <= 0:
-            raise InputError(
-                "metadata.songEndTimeInSeconds: require a positive duration"
-            )
-        tempos = []
-        for i, raw in enumerate(
-            array(metadata.get("tempoSections"), "metadata.tempoSections")
-        ):
-            tempo = obj(raw, f"metadata.tempoSections[{i}]")
-            start = number(tempo.get("startTimeInSeconds"), "tempo start")
-            bpm = number(tempo.get("beatsPerMinute"), "tempo BPM")
-            if start < 0 or bpm <= 0 or (tempos and start <= tempos[-1][0]):
-                raise InputError(
-                    "tempo sections require positive BPM and increasing nonnegative starts"
+        finite_tree(raw)
+        parsed = SongInput.model_validate(raw)
+        return cls(
+            filename=parsed.metadata.filename,
+            end=parsed.metadata.end,
+            tempos=tuple((t.start, t.bpm) for t in parsed.metadata.tempos),
+            charts=tuple(
+                Chart(
+                    index=i,
+                    name=c.header.name,
+                    events=tuple(
+                        Event.from_input(e, j) for j, e in enumerate(c.data.events)
+                    ),
                 )
-            tempos.append((start, bpm))
-        if not tempos:
-            raise InputError("metadata.tempoSections: require at least one section")
-        charts = []
-        container = obj(root.get("choreographies"), "choreographies")
-        for i, raw in enumerate(array(container.get("list"), "choreographies.list")):
-            chart = obj(raw, f"choreographies.list[{i}]")
-            header = obj(chart.get("header"), "choreography header")
-            name = text(header.get("name"), "choreography name")
-            if (
-                "spawnAheadTime" in header
-                and parse_beat(header["spawnAheadTime"], "spawnAheadTime") <= 0
-            ):
-                raise InputError("spawnAheadTime: require positive beats")
-            if "gemSpeed" in header and number(header["gemSpeed"], "gemSpeed") <= 0:
-                raise InputError("gemSpeed: require a positive speed")
-            data = obj(chart.get("data"), "choreography data")
-            events = tuple(
-                Event.parse(e, j, f"choreographies.list[{i}].data.events[{j}]")
-                for j, e in enumerate(array(data.get("events"), "events"))
-            )
-            charts.append(Chart(i, name, events))
-        if not charts:
-            raise InputError("choreographies.list: no choreographies")
-        return cls(filename, end, tuple(tempos), tuple(charts))
+                for i, c in enumerate(parsed.choreographies.list)
+            ),
+        )
+
+
+class CheckOptions(Model):
+    beat_zero: Finite | None
+    audio_duration: Positive | None
+    max_speed: Positive
+    clearance: Positive
+    max_x: Positive | None
+    min_y: Finite | None
+    max_y: Finite | None
+
+    @model_validator(mode="after")
+    def ordered_bounds(self) -> Self:
+        if (
+            self.min_y is not None
+            and self.max_y is not None
+            and self.min_y > self.max_y
+        ):
+            raise ValueError("--min-y cannot exceed --max-y")
+        return self
 
 
 class Check(StrEnum):
@@ -450,31 +531,18 @@ def main(
     """
     selected = list(dict.fromkeys(check or list(Check)))
     try:
-        for name, value in (
-            ("beat-zero", beat_zero),
-            ("audio-duration", audio_duration),
-            ("max-speed", max_speed),
-            ("clearance", clearance),
-            ("max-x", max_x),
-            ("min-y", min_y),
-            ("max-y", max_y),
-        ):
-            if value is not None and not math.isfinite(value):
-                raise InputError(f"--{name}: require a finite number")
-        if (
-            max_speed <= 0
-            or clearance <= 0
-            or (audio_duration is not None and audio_duration <= 0)
-            or (max_x is not None and max_x <= 0)
-        ):
-            raise InputError(
-                "speed, clearance, audio duration and max-x must be positive"
-            )
-        if min_y is not None and max_y is not None and min_y > max_y:
-            raise InputError("--min-y cannot exceed --max-y")
+        options = CheckOptions(
+            beat_zero=beat_zero,
+            audio_duration=audio_duration,
+            max_speed=max_speed,
+            clearance=clearance,
+            max_x=max_x,
+            min_y=min_y,
+            max_y=max_y,
+        )
         song = Song.read(file)
         needs_clock = selected != [Check.structure]
-        if needs_clock and beat_zero is None:
+        if needs_clock and options.beat_zero is None:
             raise InputError(
                 "supply --beat-zero SECONDS after confirming the timing origin; it is not inferred from metadata"
             )
@@ -482,9 +550,13 @@ def main(
             raise InputError(
                 "timed checks support one constant-tempo section starting at 0 only; tempo changes need verified piecewise conversion"
             )
-        zero = beat_zero if beat_zero is not None else 0.0
+        zero = options.beat_zero if options.beat_zero is not None else 0.0
         spb = 60 / song.tempos[0][1]
-        end = min(song.end, audio_duration) if audio_duration is not None else song.end
+        end = (
+            min(song.end, options.audio_duration)
+            if options.audio_duration is not None
+            else song.end
+        )
         reports = []
         for chart in song.charts:
             timing = timing_issues(chart, spb, zero, end) if needs_clock else []
@@ -514,11 +586,18 @@ def main(
                     ]
                 elif choice == Check.transitions:
                     issues, peak = transition_issues(
-                        chart, spb, max_speed, max_x, min_y, max_y
+                        chart,
+                        spb,
+                        options.max_speed,
+                        options.max_x,
+                        options.min_y,
+                        options.max_y,
                     )
                     metrics = {"maximum_linear_speed": peak}
                 else:
-                    issues, minimum = collision_issues(chart, clearance, spb, zero)
+                    issues, minimum = collision_issues(
+                        chart, options.clearance, spb, zero
+                    )
                     metrics = {"minimum_linear_clearance": minimum}
                 if issues and status != "skipped":
                     status = "fail"
@@ -567,6 +646,7 @@ def main(
         raise typer.Exit(1 if failed else 0)
     except (
         InputError,
+        ValidationError,
         OSError,
         UnicodeError,
         json.JSONDecodeError,

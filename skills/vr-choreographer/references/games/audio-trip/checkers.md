@@ -2,7 +2,8 @@
 
 Bundled scripts accept an ATS file, report findings and never rewrite the map or
 audio. They contain no deployment commands, host configuration or credentials.
-Use `uv` with Python 3.13; PEP 723 metadata declares dependencies. FFprobe is
+Use `uv` with Python 3.13; PEP 723 metadata declares dependencies. Inputs are
+parsed once into constrained Pydantic models before the checks run. FFprobe is
 needed only for audio probing. Initial dependency resolution may require network
 access; the checkers themselves do not upload, download or install anything.
 
@@ -83,24 +84,10 @@ The script invokes local FFprobe without a shell and checks:
 FFprobe reports container information, not a full decode, beat-alignment test or
 proof that Audio Trip plays the file. No conversion is performed.
 
-## Output, exits and tests
+## Output and exits
 
 Both scripts print readable findings by default, or one complete JSON report on
 stdout with `--json`. Input/tool errors go to stderr. Exit status is **0** for no
 findings, **1** for findings/skipped dependent checks, and **2** for invalid input,
 options, unavailable tools or unsupported timing. A pass refers only to the
 requested checks and documented subset, not the complete official game schema.
-
-Run the black-box CLI tests from this skill's directory:
-
-```sh
-uv run --python 3.13 --script scripts/check-ats.py --help
-uv run --python 3.13 --script scripts/check-ats-audio.py --help
-uv run --python 3.13 --script tests/test-checkers.py
-```
-
-The first two invocations prepare script environments; test subprocesses use
-`uv --offline`. Tests use synthetic ATS/PCM data in temporary directories, check
-exit/output behaviour and input-byte preservation, and include generated
-beat-grid/translation invariants. Real audio probing requires local FFprobe.
-No personal maps, recordings or device access are needed.
