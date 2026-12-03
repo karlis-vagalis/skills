@@ -33,9 +33,14 @@ obtain permission before supplying audio to a website.
 7. Review timing, reach, barriers, and flow in the editor and a gentle playtest.
    A community difficulty label is not a safety or quality guarantee.
 
-When the user wants original choreography, community maps can illustrate pacing
-and mechanics where use is permitted. Do not copy patterns or redistribute
-music/maps under this repository's MIT license by assumption.
+For original choreography, start from the captured
+[human-map findings](human-map-findings.md), not a new catalog-wide research
+exercise. Inspect selected map/audio pairs only to answer a concrete question
+about phrasing, body movement or a mechanic. Compare entire transitions, paired
+poses, levels and ribbon paths rather than collecting isolated coordinates.
+Do not copy patterns or redistribute music/maps under this repository's MIT
+license by assumption.
 
-Sources checked 2026-12-03: both linked homepages. Catalog completeness,
-downloads, website tools, and game imports were not tested.
+Sources checked 2026-12-03. Both homepages and selected ATCD archive contents were
+inspected; see the findings for sample scope and limitations. Catalog completeness,
+website tools and reference-map imports were not verified.

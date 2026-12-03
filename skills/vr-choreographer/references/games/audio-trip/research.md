@@ -41,6 +41,11 @@ version-sensitive behaviour.
   age, conversion caveats, deployment side effects, and license boundaries.
 - [Community libraries](community-library.md) documents TrippyTunes and ATCD Songs,
   with catalog/reuse caveats and source-check dates.
+- [Human-map findings](human-map-findings.md) captures the inspected audio/map
+  sample, coordinated movement patterns and diagnostic pitfalls. Apply this
+  existing evidence when authoring rather than repeating the study per song.
+- [Choreography](../../choreography.md) integrates dance-education, developer,
+  mapping and groove research into a body-led movement-score workflow.
 - [Beat Saber tool candidates](../beat-saber/tools.md) are separate research
   references, not Audio Trip exporters or verified game support.
 

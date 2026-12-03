@@ -40,7 +40,19 @@
     {
       "id": 7,
       "prompt": "This map is monotonous and ignores the vocals. Rework it around the song phrases and lyrics, with uneven spacing and accents. Replace it; I do not want v1/v2 entries in my game.",
-      "expected_output": "Creates an evidence-based musical cue map rather than a fixed motif rotation, matches movements to vocal/instrumental phrasing with varied distance, speed and recovery, distinguishes estimated lyric timing, and replaces the selected choreography with a stable name while keeping backups outside the scanned library and preserving unrelated user variants.",
+      "expected_output": "Applies the existing choreography principles and human-map findings without repeating broad research. Scores body-led musical phrases and coordinated transitions before serialization, distinguishes estimated lyric timing from verified rhythm, tests a representative passage rather than another stock full-song loop, and replaces the selected choreography with a stable name and external backups.",
+      "files": []
+    },
+    {
+      "id": 8,
+      "prompt": "I want cross-body movement, lowering and side travel in my Audio Trip dance. Your validator keeps moving every target back to its own hand lane at chest height. Fix the approach, not just the object count.",
+      "expected_output": "Recognizes that blanket clipping erases the requested dance. Designs coordinated weight/level changes, intentional crossings with appropriate path/height/timing separation, full ribbon paths, and prepared head constraints where supported. Separates midline crossing from controller collision, checks player constraints without silently eliminating the requested categories, and does not infer a forced squat from a low hand target alone.",
+      "files": []
+    },
+    {
+      "id": 9,
+      "prompt": "Use what the skill already learned from human maps for a new club track. Do not spend another hour researching. Should we copy the crossing percentages and snap each lyric line to the nearest onset to make it interesting?",
+      "expected_output": "Uses the recorded baseline directly, treats reference percentages as diagnostic examples rather than quotas, distinguishes coherent metre and syncopation from detector jitter, and rejects lyric-line offsets plus nearby peaks as proof of vocal alignment. Proposes a song-specific bodily groove, selected musical foreground, dynamics and motif returns; uses scripts only to serialize/check the authored score and researches further only for a concrete missing fact.",
       "files": []
     }
   ]

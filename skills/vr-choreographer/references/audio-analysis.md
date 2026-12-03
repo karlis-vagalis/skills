@@ -44,7 +44,9 @@ Keep downloaded audio and analysis outputs in that same temporary workspace.
    Do not force a constant BPM onto a drifting recording.
 6. Convert frame indices to seconds using the same sample rate and hop length,
    or request time units where supported. Preserve unquantized timestamps;
-   quantize only when applying the target game's timing rules.
+   choose the intended musical subdivisions after verifying metre and phrase
+   rhythm, then encode them using the target game's timing rules. Do not preserve
+   every detector's micro-offset as if it were expressive syncopation.
 7. Compare candidate timing with the editor metronome near the beginning,
    middle, and end. Distinguish a fixed offset from accumulating drift.
 8. Combine audio evidence with the lyric/recording checks in
@@ -55,7 +57,10 @@ Keep downloaded audio and analysis outputs in that same temporary workspace.
 9. Build a timestamped musical cue map before authoring: distinguish percussion
    hits, sustained material, vocal call/response, transitions and silence. Pass
    these cues to movement design, not just a single BPM and loudness curve.
-   The agent still selects motifs, hands, positions, and recovery.
+   Feed that evidence into the body-led movement score in
+   [Choreography](choreography.md). Do not use bands as instrument labels or a
+   nearby peak as proof of a chosen syllabic accent. Reuse the established
+   choreography baseline rather than repeating broad research.
 
 ## Report useful evidence
 

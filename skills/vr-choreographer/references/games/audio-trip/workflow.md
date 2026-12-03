@@ -48,9 +48,13 @@ UI labels and storage access may change. Confirm the installed version.
    tempo sections, preview settings, and relevant difficulty header fields using
    the established schema. Do not copy erroneous automatic tempo resets or
    another song's timing; verify changes against the actual audio.
-6. Author movements from the song-specific phrase map, including instrumental
-   accents, vocal meaning, rhythmic variation, and recovery. Validate a
-   representative passage before expanding the full song.
+6. Apply [Choreography](../../choreography.md) and the existing
+   [human-map findings](human-map-findings.md); no fresh comprehensive study is
+   needed per song. Score body-led phrases before assigning objects: musical
+   foreground, weight/level changes, coordinated side or cross-body paths,
+   dynamics, preparation and recovery. Use full ribbon paths and meaningful
+   motif returns, not object counts or independent hand lanes as a proxy for
+   dance. Pilot a representative passage before expanding the full song.
 7. Deliver the completed ATS and audio to the confirmed Songs directory with
    approval. The user's role is to try the choreography and report feedback,
    not to fill in metadata or create seed movements.

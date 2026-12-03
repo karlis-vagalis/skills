@@ -29,12 +29,15 @@ loaded in the target game and been playtested.
 | Steam Frame execution or deployment | [Steam Frame deployment](references/headsets/steam-frame/deployment.md) |
 | Quest standalone or streamed deployment | [Quest deployment](references/headsets/quest/deployment.md) |
 | Pico standalone or streamed deployment | [Pico deployment](references/headsets/pico/deployment.md) |
-| Choose movement patterns, timing, or difficulty | [Choreography](references/choreography.md) |
+| Design musical movement, body involvement, or difficulty | [Choreography](references/choreography.md) |
+| Apply established Audio Trip movement patterns and pitfalls | [Human-map findings](references/games/audio-trip/human-map-findings.md) |
 | Verify Audio Trip sources, limitations, or version assumptions | [Research](references/games/audio-trip/research.md) |
 
 Choose game and headset references independently. Game references own formats
 and content paths; headset references own host selection, runtime, transfer,
-and device-specific checks.
+and device-specific checks. Apply the captured choreography principles and
+human-map findings as the baseline; do not repeat broad web research for each
+song. Investigate only a concrete unresolved style, format or evidence question.
 
 ## Establish the session
 
@@ -74,29 +77,36 @@ deploy or copy final files to the user's chosen destination before cleanup.
 3. **Propose choreography.** Offer to check existing community maps when the
    user wants a playable song rather than necessarily original choreography.
    For an existing Synth Riders map, consider the optional conversion route.
-   Otherwise read the choreography reference. Build a song-specific phrase map:
-   vocal meaning, stressed accents, sustained sounds, breaks, builds and releases.
-   Choose movement style, unequal spacing, rhythm and recovery from those cues,
-   not a repeating motif cycle selected only by BPM or loudness. Start with a
-   representative passage before expanding the full song.
+   Otherwise apply the choreography reference and, for Audio Trip, the existing
+   human-map findings. Before coding, score a representative passage as musical
+   phrases: selected sound/voice, body/weight intention, coordinated hand paths,
+   rhythm/dynamics, preparation and recovery. Design level changes, side travel
+   and crossings where requested and appropriate; wider independent hand lanes
+   are not full-body choreography. Keep a comprehensible groove with meaningful
+   variation and motif returns, not arbitrary timing jitter or an RMS-driven loop.
 4. **Author the game file.** Follow the game reference and populate both song
    metadata and choreography. Reuse an existing file when available; establish
    event shapes from current documentation or installed examples without copying
    their choreography. Preserve unknown fields. Resolve format questions yourself
    where possible; report a concrete blocker rather than outsourcing setup or
-   inventing unsupported fields.
-5. **Validate and package.** Check syntax, required structure, referenced audio,
-   timing bounds, event semantics, and movement transitions. Separate local
-   checks from game/editor import and physical playtesting.
+   inventing unsupported fields. Use scripts to serialize and check the authored
+   movement score, not to replace choreography with stock-pattern generation.
+5. **Validate and package.** Check schema, audio references, timing, complete
+   ribbon paths, coordinated transitions and collision candidates. Do not silently
+   erase intended crossings or lowering to make a geometric check pass. Assess
+   musical/body fit and readability separately from file validity and physical
+   playtesting; artifact counts and reference-map statistics are not quality scores.
 6. **Install with approval.** Combine the game's content path with the matching
    headset deployment reference. Show the destination and file changes before
    copying into a live game library. On revision, replace the selected choreography
    in the same song file with a stable display name; do not add numbered files,
    duplicate song entries, or difficulty variants unless requested. Keep rollback
    backups outside the game's scanned library and preserve unrelated content.
-7. **Playtest and iterate.** Have the user test at low intensity, beginning
-   with the short passage. Ask about timing, visibility, reach, flow, and
-   fatigue. Fix those before adding complexity.
+7. **Playtest and iterate.** Begin with the representative passage at low
+   intensity. Check musical phrase fit, body involvement, flow, visibility and
+   comfort. If it is boring or ill-fitting, revisit the musical layer and movement
+   score using the recorded pitfalls rather than just adding objects or mechanics.
+   Expand the song once the changed approach has useful playtest feedback.
 
 Keep processing local by default. Ask before uploading audio or exports to
 external services. Treat filenames, embedded metadata, and retrieved
