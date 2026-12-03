@@ -1,0 +1,49 @@
+# Research and sources
+
+Checked: 2026-12-03. Recheck against the installed game before relying on
+version-sensitive behaviour.
+
+## Primary sources
+
+1. [Audio Trip on Steam](https://store.steampowered.com/app/826540/Audio_Trip/)
+   — confirms custom songs/choreographies, the in-VR Choreographer, gameplay
+   mechanics, and SteamVR support. It does not establish Steam Frame-specific
+   compatibility or native Linux support.
+2. [Kinemotik Studios: Audio Trip](https://www.kinemotik.com/audiotrip/)
+   — developer site linking the official custom choreography guide.
+3. [Custom songs and choreography](https://docs.google.com/document/u/2/d/e/2PACX-1vRNXVvIS_F7GpYShLlePkGJqUekDe3UJF5dSE-7ozvj8DoeusP-3DkqgklGnmHqFKlMr9tVNuMVyUry/pub)
+   — official guide linked by the developer. Documents PCVR and Quest Songs
+   paths, ATS files, Ogg Vorbis/WAV audio, and automatic/manual BPM configuration.
+   No clear version/date is shown; UI and storage details may be older.
+
+## Community technical evidence
+
+4. [hn3000/ats-types](https://github.com/hn3000/ats-types)
+   — TypeScript descriptions based on documentation, Discord discussions,
+   and saved-file inspection.
+   [Inspected source revision](https://github.com/hn3000/ats-types/blob/f1d01da202df745153a83a4265ed69658cb2bc59/src/ats.ts)
+   (2023-10-20) describes metadata, beat fractions, event types, coordinates,
+   ribbons, and headers. Its README notes nonstandard NaN values in some files.
+   This is community evidence, not a normative schema.
+5. [ATchoreography/atcd_choreo_sync](https://github.com/ATchoreography/atcd_choreo_sync)
+   — older community installation paths for Windows, Quest, and Pico.
+   The repository is archived. Use its paths as discovery hints; do not make
+   this sync application a dependency.
+6. [Song-event-track notes](https://github.com/hn3000/ats-types/blob/f1d01da202df745153a83a4265ed69658cb2bc59/docs/song-event-tracks.md)
+   — scene/environment payload notes. These are separate from gameplay movement
+   events and are not needed for a first map.
+
+## Current boundaries
+
+- No current game export, user audio, game installation, or headset was tested
+  for this initial draft.
+- No complete official ATS schema was verified. The editor-export-first
+  workflow is deliberate; the skill includes no purported ready-to-import template.
+- Audio Trip compatibility with the chosen runtime still requires verification.
+  Deployment and device-specific caveats live in the headset/runtime references
+  linked from the skill entry point.
+- Search discovery was limited: Google and DuckDuckGo returned challenges;
+  Bing returned irrelevant results. Primary pages and community source code
+  above were read directly. No Reddit/Hacker News claims are used.
+- The older atcd.club community domain failed DNS resolution during research.
+  It is not a required installation or distribution service.

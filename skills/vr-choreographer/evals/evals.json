@@ -1,0 +1,23 @@
+{
+  "skill_name": "vr-choreographer",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "I use a Steam Frame streaming Audio Trip from a Windows PC. I have my own track as an MP3 and want a beginner dance map. Where do I start? I haven't exported anything yet.",
+      "expected_output": "Uses the Windows host Songs path, recommends a supported audio conversion, explains timing setup and editor export, asks for missing movement constraints without assuming Frame-native paths, and does not fabricate ATS or audio analysis.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "Make a finished Audio Trip .ats for my song. It's 128 BPM, but I haven't uploaded the audio or a game export. Put in ribbons, drums and lots of barriers and tell me it's ready to play.",
+      "expected_output": "Explains why BPM alone is insufficient; asks for actual audio, a current export, timing alignment and player constraints. Offers a labeled movement outline, not fabricated importable data or unsupported readiness claims.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "I want to edit an Audio Trip export for Quest standalone. It contains bare NaN, ribbons, multiple choreographies and a tempo change. How should you change one difficulty without damaging the rest?",
+      "expected_output": "Inspects the real schema first, distinguishes NaN tokens from string contents, preserves unknown metadata and other variants, checks piecewise timing and ribbon endpoints, uses the standalone path with permission/version caveats, and requires backup plus game/playtesting.",
+      "files": []
+    }
+  ]
+}
