@@ -17,8 +17,10 @@ reference defines how the results become gameplay events.
   a sufficient verified timing grid.
 
 Check available tools and versions before proposing commands. Ask before adding
-dependencies, use an isolated environment, and install with the chosen package
-manager rather than silently changing the user's Python installation.
+dependencies, use an isolated environment in a unique session subdirectory under
+`/tmp/` unless the user chooses another location, and install with the chosen
+package manager rather than silently changing the user's Python installation.
+Keep downloaded audio and analysis outputs in that same temporary workspace.
 
 ## Analysis workflow
 
@@ -45,8 +47,15 @@ manager rather than silently changing the user's Python installation.
    quantize only when applying the target game's timing rules.
 7. Compare candidate timing with the editor metronome near the beginning,
    middle, and end. Distinguish a fixed offset from accumulating drift.
-8. Pass verified timing and candidate musical sections to the choreography
-   workflow. The agent still selects motifs, hands, positions, and recovery.
+8. Combine audio evidence with the lyric/recording checks in
+   [Song metadata and lyrics](song-metadata.md). Compare actual vocal entries,
+   accented syllable groups, phrase endings, and instrumental gaps with any
+   synchronized transcript. Frequency bands or harmonic/percussive separation
+   are analysis cues, not proven isolated vocal/instrument stems.
+9. Build a timestamped musical cue map before authoring: distinguish percussion
+   hits, sustained material, vocal call/response, transitions and silence. Pass
+   these cues to movement design, not just a single BPM and loudness curve.
+   The agent still selects motifs, hands, positions, and recovery.
 
 ## Report useful evidence
 

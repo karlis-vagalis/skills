@@ -19,15 +19,33 @@ content on the game host.
 - **On-device or other execution:** first verify the game's support, runtime,
   and actual storage location. Do not invent a headset filesystem path.
 
+## SSH discovery
+
+Use the user's SSH configuration or confirmed device address and account.
+If a guessed hostname fails, inspect local discovery rather than repeatedly
+retrying it: SteamOS devkit advertisements may expose `_steamos-devkit._tcp`
+and a `login` value. Verify that the device is the intended headset. Do not
+assume the login is `steam`, disable host-key checks, change authentication,
+or publish discovered addresses/account details in this repository.
+
+An observed setup ran Audio Trip on the headset using Proton 11 (ARM64).
+This establishes that on-device execution is possible in that setup, not
+native Linux support or compatibility for every device/game version.
+
 ## Deploy and check
 
-Show the resolved destination, request approval, and back up files that would
-be replaced. Copy only the intended package; avoid duplicates on retries.
+Show the resolved destination, request approval, and back up files outside the
+game's scanned content directory. For revisions, replace the same choreography
+and song file instead of adding versioned menu entries. Check the current file
+has not changed since retrieval, stage and atomically replace it, then verify
+checksums. Preserve unrelated content. If the game is running, explain that it
+may need a restart/reload and avoid editing against a stale in-memory copy.
 Confirm the game can read it and then test playback through the actual headset.
 
 Keep file import, runtime compatibility, controller bindings, and physical
 playtesting as separate checks. Do not invent model-specific bindings.
 
-No Steam Frame-specific compatibility, controller mapping, storage path, or
-playback has been verified for this skill. Obtain current documentation or
-inspect the user's setup before supplying model-specific instructions.
+SSH file deployment and user playback of custom Audio Trip choreography were
+observed in that setup. Controller bindings, calibrated movement bounds, and
+musical quality still need their own checks. Inspect the user's current runtime
+and paths before supplying model-specific instructions.

@@ -24,30 +24,40 @@ UI labels and storage access may change. Confirm the installed version.
   for a matching recording and suitable difficulty before mapping from scratch.
 - **Existing Synth Riders map:** consider [TripSitter conversion](conversion.md),
   then review the result as a draft rather than assuming equivalent gameplay.
-- **New choreography from audio:** follow the export-first workflow below. Use
+- **New choreography from audio:** author the metadata and movements yourself using
+  the workflow below. Use
   [local audio analysis](../../audio-analysis.md) with librosa to establish timing;
   the agent still designs movement and the game validates the resulting file.
 
-## First song: establish a working scaffold
+## Author song metadata and choreography
 
-1. Obtain the user's local audio. If conversion is necessary, export Ogg
-   **Vorbis**, not merely any codec in an Ogg container. Suggest FFmpeg or
-   Audacity as conversion options; see [Audio conversion](#audio-conversion).
-2. Confirm the game's actual Songs directory and copy the new audio there
-   only with approval. Keep the original unchanged.
-3. In the game, select **Custom**, find the audio under **New Songs**, and
-   configure title, artist, BPM, first whole-beat alignment, and playable start/end.
-   Use the metronome to check alignment across the song.
-4. Save, then use Choreographer to create a short custom choreography.
-   Include examples of intended objects, especially ribbons or barriers.
-5. Obtain the resulting `.ats` from Songs. Make a separate working copy.
-   Inspect its real fields before writing transformations.
-6. Read [ATS format notes](format.md). Extend the export with a
-   short draft, retain metadata not understood, and import that draft for a
-   round-trip check before expanding it.
+1. Obtain the audio and convert if necessary to Ogg **Vorbis**, not merely any
+   codec in an Ogg container; see [Audio conversion](#audio-conversion).
+2. Read [Song metadata and lyrics](../../song-metadata.md). Identify title and
+   artist, measure duration, analyze BPM and beat phase, and seek synchronized
+   lyrics where available. Fill these fields yourself, not through user setup.
+3. Confirm the game version and inspect existing ATS files and their field paths.
+   Reuse a current file as a scaffold when available. If absent or empty, consult
+   current documentation and installed game's serialized event examples; an empty
+   export does not require the user to record gems or ribbons for you.
+4. Read [ATS format notes](format.md). Establish supported metadata defaults,
+   event shapes, and time semantics from evidence. Preserve unknown fields and
+   existing identities; use only verified game-supported handling for new IDs.
+   Copy field shapes, not built-in choreography sequences or music.
+5. Populate title, artist, audio filename, measured duration/playable bounds,
+   tempo sections, preview settings, and relevant difficulty header fields using
+   the established schema. Do not copy erroneous automatic tempo resets or
+   another song's timing; verify changes against the actual audio.
+6. Author movements from the song-specific phrase map, including instrumental
+   accents, vocal meaning, rhythmic variation, and recovery. Validate a
+   representative passage before expanding the full song.
+7. Deliver the completed ATS and audio to the confirmed Songs directory with
+   approval. The user's role is to try the choreography and report feedback,
+   not to fill in metadata or create seed movements.
 
-This export-first route lets the game supply version-specific defaults, IDs,
-and timing conventions instead of relying on a speculative hand-written schema.
+The official guide's Custom → New Songs setup is a manual alternative, not a
+prerequisite to agent authoring. Game import and human playtesting remain
+necessary checks; do not claim them completed from a valid JSON file alone.
 
 ## Audio conversion
 
@@ -109,8 +119,11 @@ these game-specific paths on the confirmed game host, not necessarily the headse
 
 - Deliver the `.ats` and its referenced audio together; follow the export's
   filename/path conventions, including case sensitivity.
-- Use a separate local output directory. Do not overwrite another song or
-  silently modify the user's only export.
+- Prepare files in the temporary workspace. For revisions, replace the selected
+  choreography in the same ATS with a stable name, not a new numbered song or
+  variant. Back up the current file outside Songs before replacement; preserve
+  unrelated user-authored variants. Remove only identified superseded drafts
+  when consolidating entries, not arbitrary content.
 - Check every choreography's event times and endpoints against the playable
   interval and the actual decoded audio duration.
 - Check both the song's appearance in Custom and its opening in Choreographer.

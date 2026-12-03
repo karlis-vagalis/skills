@@ -23,6 +23,7 @@ loaded in the target game and been playtested.
 | Inspect or edit an Audio Trip .ats file | [ATS format notes](references/games/audio-trip/format.md), after the Audio Trip workflow |
 | Find existing Audio Trip song maps | [Community libraries](references/games/audio-trip/community-library.md) |
 | Convert an existing Synth Riders map to Audio Trip | [TripSitter conversion](references/games/audio-trip/conversion.md) |
+| Fill song metadata or find/alignment-check lyrics | [Song metadata and lyrics](references/song-metadata.md) |
 | Analyze audio timing locally | [Audio analysis](references/audio-analysis.md) |
 | Assess Beat Saber automappers | [Tool candidates](references/games/beat-saber/tools.md); not a complete game adapter |
 | Steam Frame execution or deployment | [Steam Frame deployment](references/headsets/steam-frame/deployment.md) |
@@ -41,12 +42,14 @@ Collect only what is missing and needed for the next step:
 
 - Game, game version/store, headset, runtime, and OS of the machine running
   the game. A streaming headset is not necessarily where song files belong.
-- Local audio file, title/artist, and permission to use it. A streaming-service
-  link is not an accessible audio file or permission to download it.
+- Local audio or an authorized source URL. Identify title/artist and measure
+  duration yourself; do not ask the user to enter metadata you can obtain.
+  A streaming-service link alone is not permission or a supported download route.
 - Difficulty, desired dance style/intensity, approximate comfortable reach,
   play-space constraints, and movements to avoid.
-- An editor-exported custom song file from the target game version, ideally
-  with a short example of each requested event type.
+- Any existing song file or known schema evidence available for the game version.
+  Inspect existing files, current documentation, or installed game data yourself.
+  Do not require the user to configure metadata or record sample movements.
 
 Do not require every answer before offering setup guidance. For an unsupported
 game, research its format and import workflow first; do not relabel an Audio
@@ -54,32 +57,43 @@ Trip map as compatible with another game.
 
 ## Work in stages
 
+Unless the user specifies another location, create a unique session subdirectory
+under `/tmp/` (for example with `mktemp -d /tmp/vr-choreographer-XXXXXX`). Keep
+downloaded audio, analysis results, draft maps, and isolated tool environments
+there, outside the skill repository. Explain that temporary files may be cleared;
+deploy or copy final files to the user's chosen destination before cleanup.
+
 1. **Prepare audio locally.** Inspect the actual file's codec and duration.
    Preserve the source. Convert only if needed by the game, to a new file.
    Keep music and personal exports out of public skill files.
-2. **Establish timing.** Read the audio-analysis reference; suggest librosa
-   for local analysis or use the game's metronome/editor to estimate tempo,
-   beat phase, sections, and tempo changes.
-   Check beginning, middle, and end for drift. Report estimates as estimates;
+2. **Establish song context.** Read the metadata/lyrics and audio-analysis
+   references. Fill metadata yourself, analyze tempo, beat phase, accents and
+   section changes, and seek lyrics for vocal music, preferably synchronized.
+   Check recording alignment and drift. Distinguish measured timing from estimates;
    do not claim to have listened to or analyzed inaccessible audio.
 3. **Propose choreography.** Offer to check existing community maps when the
    user wants a playable song rather than necessarily original choreography.
    For an existing Synth Riders map, consider the optional conversion route.
-   Otherwise read the choreography reference. Describe the
-   section structure, movement motifs, difficulty, and recovery space. Start
-   with a short representative passage before mapping the full song.
-4. **Author the game file.** Follow the game reference. Prefer a current
-   editor export as a scaffold, preserve unknown metadata, and change only
-   fields whose meanings are established. If the schema or timing origin is
-   unresolved, deliver a labeled movement outline and request the missing
-   export instead of claiming an importable file.
+   Otherwise read the choreography reference. Build a song-specific phrase map:
+   vocal meaning, stressed accents, sustained sounds, breaks, builds and releases.
+   Choose movement style, unequal spacing, rhythm and recovery from those cues,
+   not a repeating motif cycle selected only by BPM or loudness. Start with a
+   representative passage before expanding the full song.
+4. **Author the game file.** Follow the game reference and populate both song
+   metadata and choreography. Reuse an existing file when available; establish
+   event shapes from current documentation or installed examples without copying
+   their choreography. Preserve unknown fields. Resolve format questions yourself
+   where possible; report a concrete blocker rather than outsourcing setup or
+   inventing unsupported fields.
 5. **Validate and package.** Check syntax, required structure, referenced audio,
    timing bounds, event semantics, and movement transitions. Separate local
    checks from game/editor import and physical playtesting.
 6. **Install with approval.** Combine the game's content path with the matching
    headset deployment reference. Show the destination and file changes before
-   copying into a live game library. Back up files that would be replaced;
-   avoid duplicate variants and preserve unrelated files on reruns.
+   copying into a live game library. On revision, replace the selected choreography
+   in the same song file with a stable display name; do not add numbered files,
+   duplicate song entries, or difficulty variants unless requested. Keep rollback
+   backups outside the game's scanned library and preserve unrelated content.
 7. **Playtest and iterate.** Have the user test at low intensity, beginning
    with the short passage. Ask about timing, visibility, reach, flow, and
    fatigue. Fix those before adding complexity.

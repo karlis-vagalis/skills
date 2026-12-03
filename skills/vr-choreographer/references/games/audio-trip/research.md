@@ -46,13 +46,19 @@ version-sensitive behaviour.
 
 ## Current boundaries
 
-- No current game export, user audio, game installation, or headset was tested
-  for this initial draft.
-- No complete official ATS schema was verified. The editor-export-first
-  workflow is deliberate; the skill includes no purported ready-to-import template.
-- Audio Trip compatibility with the chosen runtime still requires verification.
-  Deployment and device-specific caveats live in the headset/runtime references
-  linked from the skill entry point.
+- Current editor metadata and installed serialized event examples were inspected
+  in build 18693415. See [format notes](format.md) for what those establish;
+  no complete official ATS schema is claimed.
+- On-device Proton execution, SSH deployment, and user playback were observed on
+  one Steam Frame setup. See its deployment reference through the skill entry
+  point; do not generalize that to all versions or runtimes.
+- Beat/onset analysis, synchronized lyric retrieval, and valid event structure
+  do not establish musical quality. Dense spectral peaks are not isolated
+  vocals or verified word-level alignment. Generated movement still needs
+  representative musical and physical playtesting.
+- YouTube subtitle retrieval may succeed as a command while producing no
+  requested-language captions. Matching community LRC is an optional fallback,
+  not proof that every line or word matches the recording.
 - Search discovery was limited: Google and DuckDuckGo returned challenges;
   Bing returned irrelevant results. Primary pages and community source code
   above were read directly. No Reddit/Hacker News claims are used.

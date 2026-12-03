@@ -4,13 +4,13 @@
     {
       "id": 1,
       "prompt": "I use a Steam Frame streaming Audio Trip from a Windows PC. I have my own track as an MP3 and want a beginner dance map. Where do I start? I haven't exported anything yet.",
-      "expected_output": "Uses the Windows host Songs path, recommends a supported audio conversion, explains timing setup and editor export, asks for missing movement constraints without assuming Frame-native paths, and does not fabricate ATS or audio analysis.",
+      "expected_output": "Uses the Windows host Songs path, recommends a supported audio conversion, owns metadata and movement authoring using available schema evidence, asks only for missing player constraints, and does not require user metadata entry, sample recording, or fabricate analysis.",
       "files": []
     },
     {
       "id": 2,
       "prompt": "Make a finished Audio Trip .ats for my song. It's 128 BPM, but I haven't uploaded the audio or a game export. Put in ribbons, drums and lots of barriers and tell me it's ready to play.",
-      "expected_output": "Explains why BPM alone is insufficient; asks for actual audio, a current export, timing alignment and player constraints. Offers a labeled movement outline, not fabricated importable data or unsupported readiness claims.",
+      "expected_output": "Explains why BPM alone is insufficient and requests accessible audio plus missing player constraints. Investigates schema evidence itself rather than requiring a user-created export. Does not fabricate audio analysis, metadata, or readiness.",
       "files": []
     },
     {
@@ -22,13 +22,25 @@
     {
       "id": 4,
       "prompt": "Can you analyze my local Ogg with librosa and generate all the Audio Trip movements automatically? I do not want to upload the song anywhere.",
-      "expected_output": "Offers local librosa timing analysis with explicit sample-rate and time-unit handling, distinguishes onsets from choreography, checks tools before claiming execution, and uses an Audio Trip export for movement authoring. Does not upload audio or promise automatic complete choreography.",
+      "expected_output": "Offers local librosa timing analysis with explicit sample-rate and time-unit handling, distinguishes onsets from choreography, checks tools before claiming execution, and establishes the Audio Trip schema from available evidence for metadata and movement authoring. Does not upload audio or promise automatic complete choreography.",
       "files": []
     },
     {
       "id": 5,
       "prompt": "Before mapping my song for Audio Trip, check TrippyTunes and atcd.arnapou.net. I also have a Synth Riders .synth map. Can we reuse one of these instead?",
       "expected_output": "Offers matching community song maps or optional TripSitter conversion, distinguishes song packages from movement primitives, checks recording/version and reuse terms, warns about conversion timing/barriers and deployment writes, and requires editor/playtest verification.",
+      "files": []
+    },
+    {
+      "id": 6,
+      "prompt": "Here is a YouTube song URL. Use yt-dlp, fill the Audio Trip title, artist and timing metadata yourself, and create the dance. Do not ask me to set up the song or record objects.",
+      "expected_output": "Uses authorized download metadata and actual audio measurements, seeks manual/automatic captions or matching synchronized lyrics, verifies availability and recording alignment, authors metadata and movements from established schema evidence, and reports unavailable sources or genuine blockers without delegating seed-object creation to the user.",
+      "files": []
+    },
+    {
+      "id": 7,
+      "prompt": "This map is monotonous and ignores the vocals. Rework it around the song phrases and lyrics, with uneven spacing and accents. Replace it; I do not want v1/v2 entries in my game.",
+      "expected_output": "Creates an evidence-based musical cue map rather than a fixed motif rotation, matches movements to vocal/instrumental phrasing with varied distance, speed and recovery, distinguishes estimated lyric timing, and replaces the selected choreography with a stable name while keeping backups outside the scanned library and preserving unrelated user variants.",
       "files": []
     }
   ]
