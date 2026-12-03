@@ -131,12 +131,15 @@ these game-specific paths on the confirmed game host, not necessarily the headse
   variant. Back up the current file outside Songs before replacement; preserve
   unrelated user-authored variants. Remove only identified superseded drafts
   when consolidating entries, not arbitrary content.
-- Check every choreography's event times and endpoints against the playable
-  interval and the actual decoded audio duration.
+- Run the [read-only checker CLIs](checkers.md) with confirmed timing origin.
+  Check every choreography's event times and endpoints against the playable
+  interval and actual audio duration, including complete ribbons. Treat linear
+  path findings as review candidates, not a physical-safety certificate.
 - Check both the song's appearance in Custom and its opening in Choreographer.
   Play a short passage and compare alignment near the start, middle, and end.
 - Report syntax checks, game import, and headset playtesting separately.
 
-The skill documents optional analysis and conversion tools but bundles no
-analyzer, generator, or complete ATS validator. Explain missing capabilities
-rather than fabricating an analyzed map.
+The skill bundles read-only checkers for an observed ATS subset, not a complete
+official validator, audio analyzer, generator or deployment script. Explain
+unsupported timing and missing capabilities rather than fabricating an analysis
+or treating a technical pass as game/playtest verification.

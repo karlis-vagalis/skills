@@ -98,6 +98,9 @@ and 4 Cardio; verify against the export.
 
 ## Validation checklist
 
+Use the bundled [checker CLIs](checkers.md) for the documented observed subset.
+They are read-only and report unsupported timing rather than guessing it.
+
 1. Parse the actual input; reject unexpected structures rather than dropping fields.
 2. Check referenced audio exists and resolves within the intended package.
 3. Require finite positions, positive tempo, valid beat fractions, and recognized

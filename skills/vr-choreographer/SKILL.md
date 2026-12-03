@@ -21,6 +21,7 @@ loaded in the target game and been playtested.
 | --- | --- |
 | Audio Trip authoring, export, or import | [Audio Trip](references/games/audio-trip/workflow.md) |
 | Inspect or edit an Audio Trip .ats file | [ATS format notes](references/games/audio-trip/format.md), after the Audio Trip workflow |
+| Run read-only ATS structure, timing, trajectory or audio checks | [Checker CLIs](references/games/audio-trip/checkers.md) |
 | Find existing Audio Trip song maps | [Community libraries](references/games/audio-trip/community-library.md) |
 | Convert an existing Synth Riders map to Audio Trip | [TripSitter conversion](references/games/audio-trip/conversion.md) |
 | Fill song metadata or find/alignment-check lyrics | [Song metadata and lyrics](references/song-metadata.md) |
@@ -95,9 +96,12 @@ deploy or copy final files to the user's chosen destination before cleanup.
    where possible; report a concrete blocker rather than outsourcing setup or
    inventing unsupported fields. Use scripts to serialize and check the authored
    movement score, not to replace choreography with stock-pattern generation.
-5. **Validate and package.** Check schema, audio references, timing, complete
-   ribbon paths, coordinated transitions and collision candidates. Do not silently
-   erase intended crossings or lowering to make a geometric check pass. Assess
+5. **Validate and package.** For Audio Trip, use the bundled read-only
+   [checker CLIs](references/games/audio-trip/checkers.md) for observed structure,
+   audio packaging, timing, complete ribbon paths, transitions and collision
+   candidates. Confirm timing origin and respect unsupported-tempo/model limits.
+   Do not silently erase intended crossings or lowering to make a geometric check
+   pass. Assess
    musical/body fit and readability separately from file validity and physical
    playtesting; artifact counts and reference-map statistics are not quality scores.
 6. **Install with approval.** Combine the game's content path with the matching

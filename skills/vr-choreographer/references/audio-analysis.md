@@ -70,8 +70,10 @@ candidate section boundaries, and manual corrections. Label inferred sections
 and uncertain tempo changes rather than implying ground truth.
 
 librosa does not produce ATS files, infer comfortable reaches, or guarantee a
-musically appropriate map. No analyzer or automated timing validator is bundled
-with this skill; do not claim these steps ran unless they actually did.
+musically appropriate map. No audio analyzer is bundled. The
+[ATS checker CLIs](games/audio-trip/checkers.md) inspect file timing and geometry,
+not the song's musical meaning. Do not claim analysis or checks ran unless they
+actually did.
 
 ## Related project
 
