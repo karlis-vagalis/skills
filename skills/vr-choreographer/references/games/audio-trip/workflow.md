@@ -18,6 +18,16 @@ The official custom-song guide documents:
 
 UI labels and storage access may change. Confirm the installed version.
 
+## Choose a starting point
+
+- **Existing song choreography:** check the [community libraries](community-library.md)
+  for a matching recording and suitable difficulty before mapping from scratch.
+- **Existing Synth Riders map:** consider [TripSitter conversion](conversion.md),
+  then review the result as a draft rather than assuming equivalent gameplay.
+- **New choreography from audio:** follow the export-first workflow below. Use
+  [local audio analysis](../../audio-analysis.md) with librosa to establish timing;
+  the agent still designs movement and the game validates the resulting file.
+
 ## First song: establish a working scaffold
 
 1. Obtain the user's local audio. If conversion is necessary, export Ogg
@@ -107,6 +117,6 @@ these game-specific paths on the confirmed game host, not necessarily the headse
   Play a short passage and compare alignment near the start, middle, and end.
 - Report syntax checks, game import, and headset playtesting separately.
 
-There is no bundled audio analyzer, generator, or complete ATS validator in
-this initial skill. Agents may use available local tools, but should explain
-missing capabilities rather than fabricate an analyzed map.
+The skill documents optional analysis and conversion tools but bundles no
+analyzer, generator, or complete ATS validator. Explain missing capabilities
+rather than fabricating an analyzed map.

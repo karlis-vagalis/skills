@@ -1,0 +1,69 @@
+# Local audio analysis
+
+Use this reference to establish timing before choosing movement. This layer is
+game-independent: FFmpeg prepares audio, librosa analyzes it, and the game
+reference defines how the results become gameplay events.
+
+## Tool choice
+
+- **FFmpeg / FFprobe:** conversion, codec inspection, and decoded-file checks.
+  Use the target game's required encoding; an extension alone does not establish
+  codec compatibility.
+- **[librosa](https://librosa.org/doc/latest/index.html):** local Python music
+  analysis. Recommend it for tempo, beat positions, onset candidates, and
+  features that help identify changes in musical energy.
+- **Game editor:** use its metronome and timeline to confirm alignment and
+  correct estimates. Analysis is optional when the editor already provides
+  a sufficient verified timing grid.
+
+Check available tools and versions before proposing commands. Ask before adding
+dependencies, use an isolated environment, and install with the chosen package
+manager rather than silently changing the user's Python installation.
+
+## Analysis workflow
+
+1. Analyze the final audio file that the game will play. Record its duration,
+   original sample rate, and any resampling or channel mixing used for analysis.
+   Do not silently replace the playable file with librosa's analysis waveform.
+2. Load with an explicit sampling policy. librosa may resample and mix channels
+   depending on load options; carry the returned sample rate through every
+   subsequent calculation.
+3. Estimate pulse and beat positions using
+   [beat tracking](https://librosa.org/doc/latest/api/beat.html).
+   `librosa.beat.beat_track` estimates tempo and beat locations;
+   `librosa.beat.plp` estimates predominant local pulse. Compare half/double-tempo
+   interpretations with the audible rhythm.
+4. Use [onset detection](https://librosa.org/doc/latest/api/onset.html) for
+   candidate accents: `onset_strength` measures spectral change and
+   `onset_detect` picks onset candidates. These are not automatically dance
+   targets, downbeats, or phrase boundaries.
+5. Inspect local tempo and energy changes. Harmonic/percussive separation can
+   help isolate rhythmic material, but is optional and may introduce artifacts.
+   Do not force a constant BPM onto a drifting recording.
+6. Convert frame indices to seconds using the same sample rate and hop length,
+   or request time units where supported. Preserve unquantized timestamps;
+   quantize only when applying the target game's timing rules.
+7. Compare candidate timing with the editor metronome near the beginning,
+   middle, and end. Distinguish a fixed offset from accumulating drift.
+8. Pass verified timing and candidate musical sections to the choreography
+   workflow. The agent still selects motifs, hands, positions, and recovery.
+
+## Report useful evidence
+
+Keep a local analysis summary containing audio identity, duration, analysis
+settings/tool versions, tempo estimates, beat/onset timestamps in seconds,
+candidate section boundaries, and manual corrections. Label inferred sections
+and uncertain tempo changes rather than implying ground truth.
+
+librosa does not produce ATS files, infer comfortable reaches, or guarantee a
+musically appropriate map. No analyzer or automated timing validator is bundled
+with this skill; do not claim these steps ran unless they actually did.
+
+## Related project
+
+[synth_auto_map](https://github.com/ayychap/synth_auto_map) demonstrates librosa
+guide-note generation, tempo estimates, and optional source separation. Its
+README explicitly leaves positioning, hand assignment, walls, and refinement to
+the mapper. Its direct Audio Trip conversion runs toward Synth Riders and covers
+gems/ribbons only. Treat it as a workflow reference, not an Audio Trip generator;
+the inspected source dates to 2023 and may need dependency/API updates.

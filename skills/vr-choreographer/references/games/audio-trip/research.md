@@ -33,6 +33,17 @@ version-sensitive behaviour.
    — scene/environment payload notes. These are separate from gameplay movement
    events and are not needed for a first map.
 
+## Analysis, conversion, and community maps
+
+- [Local audio analysis](../../audio-analysis.md) links librosa's primary API
+  documentation and explains synth_auto_map's limited timing-assistance role.
+- [TripSitter conversion](conversion.md) records supported direction, release
+  age, conversion caveats, deployment side effects, and license boundaries.
+- [Community libraries](community-library.md) documents TrippyTunes and ATCD Songs,
+  with catalog/reuse caveats and source-check dates.
+- [Beat Saber tool candidates](../beat-saber/tools.md) are separate research
+  references, not Audio Trip exporters or verified game support.
+
 ## Current boundaries
 
 - No current game export, user audio, game installation, or headset was tested

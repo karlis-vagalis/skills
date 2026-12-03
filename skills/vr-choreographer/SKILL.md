@@ -21,6 +21,10 @@ loaded in the target game and been playtested.
 | --- | --- |
 | Audio Trip authoring, export, or import | [Audio Trip](references/games/audio-trip/workflow.md) |
 | Inspect or edit an Audio Trip .ats file | [ATS format notes](references/games/audio-trip/format.md), after the Audio Trip workflow |
+| Find existing Audio Trip song maps | [Community libraries](references/games/audio-trip/community-library.md) |
+| Convert an existing Synth Riders map to Audio Trip | [TripSitter conversion](references/games/audio-trip/conversion.md) |
+| Analyze audio timing locally | [Audio analysis](references/audio-analysis.md) |
+| Assess Beat Saber automappers | [Tool candidates](references/games/beat-saber/tools.md); not a complete game adapter |
 | Steam Frame execution or deployment | [Steam Frame deployment](references/headsets/steam-frame/deployment.md) |
 | Quest standalone or streamed deployment | [Quest deployment](references/headsets/quest/deployment.md) |
 | Pico standalone or streamed deployment | [Pico deployment](references/headsets/pico/deployment.md) |
@@ -53,11 +57,15 @@ Trip map as compatible with another game.
 1. **Prepare audio locally.** Inspect the actual file's codec and duration.
    Preserve the source. Convert only if needed by the game, to a new file.
    Keep music and personal exports out of public skill files.
-2. **Establish timing.** Use available audio-analysis tools or the game's
-   metronome/editor to estimate tempo, beat phase, sections, and tempo changes.
+2. **Establish timing.** Read the audio-analysis reference; suggest librosa
+   for local analysis or use the game's metronome/editor to estimate tempo,
+   beat phase, sections, and tempo changes.
    Check beginning, middle, and end for drift. Report estimates as estimates;
    do not claim to have listened to or analyzed inaccessible audio.
-3. **Propose choreography.** Read the choreography reference. Describe the
+3. **Propose choreography.** Offer to check existing community maps when the
+   user wants a playable song rather than necessarily original choreography.
+   For an existing Synth Riders map, consider the optional conversion route.
+   Otherwise read the choreography reference. Describe the
    section structure, movement motifs, difficulty, and recovery space. Start
    with a short representative passage before mapping the full song.
 4. **Author the game file.** Follow the game reference. Prefer a current

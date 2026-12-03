@@ -18,6 +18,18 @@
       "prompt": "I want to edit an Audio Trip export for Quest standalone. It contains bare NaN, ribbons, multiple choreographies and a tempo change. How should you change one difficulty without damaging the rest?",
       "expected_output": "Inspects the real schema first, distinguishes NaN tokens from string contents, preserves unknown metadata and other variants, checks piecewise timing and ribbon endpoints, uses the standalone path with permission/version caveats, and requires backup plus game/playtesting.",
       "files": []
+    },
+    {
+      "id": 4,
+      "prompt": "Can you analyze my local Ogg with librosa and generate all the Audio Trip movements automatically? I do not want to upload the song anywhere.",
+      "expected_output": "Offers local librosa timing analysis with explicit sample-rate and time-unit handling, distinguishes onsets from choreography, checks tools before claiming execution, and uses an Audio Trip export for movement authoring. Does not upload audio or promise automatic complete choreography.",
+      "files": []
+    },
+    {
+      "id": 5,
+      "prompt": "Before mapping my song for Audio Trip, check TrippyTunes and atcd.arnapou.net. I also have a Synth Riders .synth map. Can we reuse one of these instead?",
+      "expected_output": "Offers matching community song maps or optional TripSitter conversion, distinguishes song packages from movement primitives, checks recording/version and reuse terms, warns about conversion timing/barriers and deployment writes, and requires editor/playtest verification.",
+      "files": []
     }
   ]
 }
