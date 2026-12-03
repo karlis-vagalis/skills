@@ -30,6 +30,7 @@ loaded in the target game and been playtested.
 | Quest standalone or streamed deployment | [Quest deployment](references/headsets/quest/deployment.md) |
 | Pico standalone or streamed deployment | [Pico deployment](references/headsets/pico/deployment.md) |
 | Design musical movement, body involvement, or difficulty | [Choreography](references/choreography.md) |
+| Source skeletal dance phrases or adapt BVH/FBX/C3D/SMPL motion | [Human motion capture](references/motion-capture.md) |
 | Apply established Audio Trip movement patterns and pitfalls | [Human-map findings](references/games/audio-trip/human-map-findings.md) |
 | Verify Audio Trip sources, limitations, or version assumptions | [Research](references/games/audio-trip/research.md) |
 
@@ -78,7 +79,10 @@ deploy or copy final files to the user's chosen destination before cleanup.
    user wants a playable song rather than necessarily original choreography.
    For an existing Synth Riders map, consider the optional conversion route.
    Otherwise apply the choreography reference and, for Audio Trip, the existing
-   human-map findings. Before coding, score a representative passage as musical
+   human-map findings. For natural human movement material, use the
+   [motion-capture workflow](references/motion-capture.md): select permitted,
+   style-matched skeletal phrases and adapt their whole-body intent, not raw
+   wrist samples. Before coding, score a representative passage as musical
    phrases: selected sound/voice, body/weight intention, coordinated hand paths,
    rhythm/dynamics, preparation and recovery. Design level changes, side travel
    and crossings where requested and appropriate; wider independent hand lanes

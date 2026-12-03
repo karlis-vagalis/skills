@@ -24,6 +24,9 @@ UI labels and storage access may change. Confirm the installed version.
   for a matching recording and suitable difficulty before mapping from scratch.
 - **Existing Synth Riders map:** consider [TripSitter conversion](conversion.md),
   then review the result as a draft rather than assuming equivalent gameplay.
+- **Human skeletal dance material:** use the [MoCap workflow](../../motion-capture.md)
+  to select and retarget permitted phrases. This is movement material for an
+  authored score, not a direct skeleton-to-ATS file conversion.
 - **New choreography from audio:** author the metadata and movements yourself using
   the workflow below. Use
   [local audio analysis](../../audio-analysis.md) with librosa to establish timing;

@@ -5,6 +5,11 @@ study for each song. Research further only to resolve a specific missing style,
 mechanic or evidence gap. For Audio Trip, also apply the captured
 [human-map findings](games/audio-trip/human-map-findings.md).
 
+For real human movement material, use [motion capture](motion-capture.md):
+select a permitted, style-matched phrase and adapt coordinated skeletal motion.
+Preserve its body intention while aligning it to this recording; do not assume
+that sampled wrists or a matching BPM automatically produce choreography.
+
 These are authoring principles, not medical advice or validated safety limits.
 Adapt movement to the player, calibration, available space and requested style.
 
